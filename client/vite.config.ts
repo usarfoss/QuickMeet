@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      outDir: mode === 'chrome' ? 'build_chrome' : 'build_web',
+      outDir:
+        mode === 'chrome' ? 'build_chrome' : mode === 'firefox' ? 'build_firefox' : 'build_web',
       chunkSizeWarningLimit: 600,
       // uncomment the following during local development so that build files are not minified
       // sourcemap: true,

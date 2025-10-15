@@ -69,8 +69,8 @@ class ChromeCacheService implements CacheService {
 // service injector
 export class CacheServiceFactory {
   static getCacheService(): CacheService {
-    const isChrome = secrets.appEnvironment === 'chrome';
-    if (isChrome) {
+    const isBrowserExtension = secrets.appEnvironment === 'chrome' || secrets.appEnvironment === 'firefox';
+    if (isBrowserExtension && typeof chrome !== 'undefined' && chrome?.storage?.sync) {
       return new ChromeCacheService();
     } else {
       return new WebCacheService();
