@@ -2,6 +2,8 @@ import { Box, IconButton, styled, SxProps, Theme, ToggleButton, ToggleButtonGrou
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/config/routes';
+import { useTranslation } from '@/context/TranslationContext';
+import LanguageToggle from '@/components/LanguageToggle';
 
 const TopBar = styled(Box)(({ theme }) => ({
   paddingTop: theme.spacing(1.5),
@@ -66,6 +68,8 @@ const TopNavigationBar = ({ sx, tabIndex, handleTabChange }: TopNavigationBarPro
     navigate(ROUTES.settings)
   };
 
+  const { t } = useTranslation();
+
   return (
     <TopBar
       sx={{
@@ -83,10 +87,10 @@ const TopNavigationBar = ({ sx, tabIndex, handleTabChange }: TopNavigationBarPro
       >
         <StyledToggleButtonGroup value={tabIndex} exclusive onChange={handleChange} aria-label="event tabs" fullWidth={true}>
           <StyledToggleButton value={0} aria-label="new event" fullWidth={true}>
-            New Event
+            {t('newEvent')}
           </StyledToggleButton>
           <StyledToggleButton value={1} aria-label="my events" fullWidth={true}>
-            My Events
+            {t('myEvents')}
           </StyledToggleButton>
 
         </StyledToggleButtonGroup>
@@ -104,6 +108,7 @@ const TopNavigationBar = ({ sx, tabIndex, handleTabChange }: TopNavigationBarPro
           mr: 2,
         }}
       >
+        <LanguageToggle />
         <IconButton aria-label="settings" onClick={onSettingClick}>
           <SettingsRoundedIcon />
         </IconButton>
