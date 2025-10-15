@@ -126,12 +126,17 @@ export default function PreferenceView() {
           borderRadius: 2,
         }}
       >
-      <Box
-        sx={{
-          px: 1,
-          py: 1,
-        }}
-      >
+        <Box sx={{ px: 1, pt: 2, pb: 1 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1, ml: 1 }}>
+            Preferences
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            px: 1,
+            py: 1,
+          }}
+        >
         <Box
           sx={{
             bgcolor: 'white',
