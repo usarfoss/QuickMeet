@@ -84,6 +84,12 @@ export class AuthController {
     return createResponse(true);
   }
 
+  @Get('/user/info')
+  async getUserInfo(@_OAuth2Client() client: OAuth2Client): Promise<ApiResponse<any>> {
+    const userInfo = await this.googleApiService.getUserInfo(client);
+    return createResponse(userInfo);
+  }
+
   private setCookie(res: Response, name: string, value: string, maxAge: number = toMs('30d')): void {
     const cookieOptions: CookieOptions = this.authService.getCookieOptions(maxAge);
     res.cookie(name, value, cookieOptions);

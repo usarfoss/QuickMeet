@@ -1,6 +1,8 @@
 import { DropdownOption } from '@/components/Dropdown';
 import Dropdown from '@/components/Dropdown';
 import StyledTextField from '@/components/StyledTextField';
+import ThemeModeToggle from '@/components/ThemeModeToggle';
+import UserProfile from '@/components/UserProfile';
 import { usePreferences } from '@/context/PreferencesContext';
 import { createDropdownOptions, isChromeExt, populateDurationOptions, populateRoomCapacity, renderError } from '@/helpers/utility';
 import { Box, Button, Typography } from '@mui/material';
@@ -38,7 +40,11 @@ export default function PreferenceView() {
   const durations = populateDurationOptions();
 
   useEffect(() => {
+    let isMounted = true;
+
     const init = (floors: string[], capacities: string[]) => {
+      if (!isMounted) return;
+
       const floorOptions = createDropdownOptions(floors);
       floorOptions.unshift({ text: 'No preference', value: '' });
 
@@ -59,6 +65,9 @@ export default function PreferenceView() {
       try {
         let floors = [];
         let res = await api.getFloors();
+
+        if (!isMounted) return;
+
         const { data, status } = res || {};
 
         if (status !== 'success' || !data) {
@@ -69,15 +78,23 @@ export default function PreferenceView() {
         floors = data;
 
         res = await api.getMaxSeatCount();
+
+        if (!isMounted) return;
+
         const capacities = populateRoomCapacity(res?.data || 0);
 
         init(floors, capacities);
       } catch (error: any) {
+        if (!isMounted) return;
         renderError(error, navigate);
       }
     };
 
     loadInitialData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleInputChange = (id: string, value: string | number) => {
@@ -99,20 +116,27 @@ export default function PreferenceView() {
   };
 
   return (
-    <Box
-      mx={2}
-      mt={1}
-      sx={{
-        background: isChromeExt ? 'rgba(255, 255, 255, 0.4)' : 'rgba(245, 245, 245, 0.5);',
-        borderRadius: 2,
-      }}
-    >
+    <>
+      <UserProfile />
       <Box
+        mx={2}
+        mt={1}
         sx={{
-          px: 1,
-          py: 1,
+          background: isChromeExt ? 'rgba(255, 255, 255, 0.4)' : 'rgba(245, 245, 245, 0.5);',
+          borderRadius: 2,
         }}
       >
+        <Box sx={{ px: 1, pt: 2, pb: 1 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1, ml: 1 }}>
+            Preferences
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            px: 1,
+            py: 1,
+          }}
+        >
         <Box
           sx={{
             bgcolor: 'white',
@@ -193,6 +217,10 @@ export default function PreferenceView() {
             onChange={handleInputChange}
           />
         </Box>
+
+        <Box sx={{ mt: 2, px: 1 }}>
+          <ThemeModeToggle />
+        </Box>
       </Box>
 
       <Box
@@ -227,5 +255,6 @@ export default function PreferenceView() {
         </Button>
       </Box>
     </Box>
+    </>
   );
 }

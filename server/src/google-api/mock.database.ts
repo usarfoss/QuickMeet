@@ -247,14 +247,22 @@ export class CalenderMockDb {
   async createEvent(event: calendar_v3.Schema$Event) {
     const randomId = `event-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
-    const emailPool = ['john.doe@example.com', 'jane.smith@example.com', 'alice.johnson@example.com', 'bob.williams@example.com', 'charlie.brown@example.com'];
-    event.organizer = { email: emailPool[Math.floor(Math.random() * emailPool.length)] };
+    // Find the organizer from attendees
+    const organizerAttendee = event.attendees?.find((attendee) => attendee.organizer === true);
+    if (organizerAttendee) {
+      event.organizer = { email: organizerAttendee.email };
+    } else {
+      // Fallback to random email if no organizer found in attendees
+      const emailPool = ['john.doe@example.com', 'jane.smith@example.com', 'alice.johnson@example.com', 'bob.williams@example.com', 'charlie.brown@example.com'];
+      event.organizer = { email: emailPool[Math.floor(Math.random() * emailPool.length)] };
+    }
 
+    const newEvent = { ...event, id: randomId };
     const events = await this.getFromCache('events', []);
-    events.push({ ...event, id: randomId });
+    events.push(newEvent);
     await this.saveToCache('events', events);
 
-    return event;
+    return newEvent;
   }
 
   async getEvent(eventId: string): Promise<calendar_v3.Schema$Event | undefined> {

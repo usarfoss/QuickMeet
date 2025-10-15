@@ -7,6 +7,7 @@ interface Preferences {
   seats: number;
   title?: string;
   floor?: string;
+  themeMode?: 'system' | 'light' | 'dark';
 }
 
 interface PreferencesContextType {
@@ -24,6 +25,7 @@ const defaultPreferences = {
   duration: 30,
   seats: 1,
   title: constants.defaultTitle,
+  themeMode: 'system' as const,
 };
 
 export const PreferencesProvider = ({ children }: PreferencesProviderProps) => {
@@ -32,6 +34,7 @@ export const PreferencesProvider = ({ children }: PreferencesProviderProps) => {
     duration: defaultPreferences.duration,
     seats: defaultPreferences.seats,
     title: defaultPreferences.title,
+    themeMode: defaultPreferences.themeMode,
   });
   const [loading, setLoading] = useState(true);
 
