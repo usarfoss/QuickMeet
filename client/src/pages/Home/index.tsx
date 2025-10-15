@@ -5,6 +5,7 @@ import BookRoomView from './BookRoomView';
 import MyEventsView from './MyEventsView';
 import { Link, useLocation } from 'react-router-dom';
 import CelebrationRoundedIcon from '@mui/icons-material/CelebrationRounded';
+import ThemeModeToggle from '@/components/ThemeModeToggle';
 
 const ExtensionRedirectPrompt = () => {
   return (
@@ -59,6 +60,7 @@ export default function Home() {
     setTabIndex(newValue);
   };
 
+
   if (extensionRedirectMessage) {
     return <ExtensionRedirectPrompt />;
   }
@@ -70,13 +72,19 @@ export default function Home() {
         overflowY: 'auto',
         paddingBottom: '56px',
         position: 'relative',
+        bgcolor: 'background.default',
+        color: 'text.primary',
+        minHeight: '100vh',
       }}
     >
       <Box
         display={'flex'}
         alignItems={'center'}
+        justifyContent={'space-between'}
         sx={{
           zIndex: 100,
+          px: 2,
+          py: 1,
         }}
       >
         <TopNavigationBar
@@ -86,7 +94,9 @@ export default function Home() {
           tabIndex={tabIndex}
           handleTabChange={handleTabChange}
         />
+        <ThemeModeToggle />
       </Box>
+
       {tabIndex === 0 && <BookRoomView onRoomBooked={onRoomBooked} />}
       {tabIndex === 1 && <MyEventsView redirectedDate={redirectedDate} />}
     </Box>

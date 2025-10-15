@@ -4,12 +4,15 @@ import colorSchemes from './primitives/color-schemes';
 import typography from './primitives/typography';
 import shape from './primitives/shape';
 import componentsOverride from './components';
+import { useThemeMode } from '@/context/ThemeModeContext';
 
 interface AppThemeProps {
   children: React.ReactNode;
 }
 
 export default function AppTheme({ children }: AppThemeProps) {
+  const { mode } = useThemeMode();
+
   const theme = useMemo(() => {
     return createTheme({
       colorSchemes,
@@ -23,5 +26,10 @@ export default function AppTheme({ children }: AppThemeProps) {
   }, []);
 
   theme.components = componentsOverride();
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+  
+  return (
+    <ThemeProvider theme={theme} defaultMode={mode}>
+      {children}
+    </ThemeProvider>
+  );
 }
