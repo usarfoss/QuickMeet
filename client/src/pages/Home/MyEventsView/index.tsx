@@ -217,6 +217,31 @@ export default function MyEventsView({ redirectedDate }: MyEventsViewProps) {
     setEditLoading(false);
   };
 
+  const handleEndMeeting = async (eventId: string) => {
+    if (!eventId) {
+      toast.error('Event ID not provided');
+      return;
+    }
+
+    setEditLoading(true);
+
+    const res = await api.endEvent(eventId);
+    if (res?.status === 'error') {
+      res.message && toast.error(res.message);
+      setEditLoading(false);
+      return;
+    }
+
+    setEvents((prevEvents) =>
+      prevEvents
+        .map((event) => (event.eventId === eventId ? { ...event, ...res.data } : event))
+        .filter((event) => event.start.split('T')[0] === currentDate.toISOString().split('T')[0]),
+    );
+
+    toast.success('Meeting has been ended successfully');
+    setEditLoading(false);
+  };
+
   const handleEditEventViewClose = () => {
     setEditView(null);
   };
@@ -320,6 +345,7 @@ export default function MyEventsView({ redirectedDate }: MyEventsViewProps) {
                     onDelete={() => event.eventId && handleDeleteClick(event.eventId)}
                     isEditable={event.isEditable}
                     handleEventResponse={handleEventResponse}
+                    handleEndMeeting={handleEndMeeting}
                   />
                   {i !== events.length - 1 && <Divider />}
                 </React.Fragment>
