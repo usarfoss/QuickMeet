@@ -39,7 +39,11 @@ export default function PreferenceView() {
   const durations = populateDurationOptions();
 
   useEffect(() => {
+    let isMounted = true;
+
     const init = (floors: string[], capacities: string[]) => {
+      if (!isMounted) return;
+
       const floorOptions = createDropdownOptions(floors);
       floorOptions.unshift({ text: 'No preference', value: '' });
 
@@ -60,6 +64,9 @@ export default function PreferenceView() {
       try {
         let floors = [];
         let res = await api.getFloors();
+
+        if (!isMounted) return;
+
         const { data, status } = res || {};
 
         if (status !== 'success' || !data) {
@@ -70,15 +77,23 @@ export default function PreferenceView() {
         floors = data;
 
         res = await api.getMaxSeatCount();
+
+        if (!isMounted) return;
+
         const capacities = populateRoomCapacity(res?.data || 0);
 
         init(floors, capacities);
       } catch (error: any) {
+        if (!isMounted) return;
         renderError(error, navigate);
       }
     };
 
     loadInitialData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleInputChange = (id: string, value: string | number) => {
