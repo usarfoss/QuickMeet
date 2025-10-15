@@ -231,6 +231,16 @@ export default class Api {
     }
   }
 
+  async getUserInfo() {
+    try {
+      const res = await this.client.get('/auth/user/info');
+
+      return res.data as ApiResponse<any>;
+    } catch (error: any) {
+      return this.handleError(error);
+    }
+  }
+
   createReply(status: StatusTypes = 'success', message?: string, data?: any): ApiResponse<any> {
     return { status, message, data };
   }
