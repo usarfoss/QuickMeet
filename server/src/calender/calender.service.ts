@@ -51,9 +51,17 @@ export class CalenderService {
       };
     }
 
-    const pickedRoom = extractRoomByEmail(rooms, room);
+    let pickedRoom = extractRoomByEmail(rooms, room);
     if (!pickedRoom) {
-      throw new NotFoundException('Incorrect room picked!');
+      // Allow booking of resources from other domains by treating the provided
+      // email as a resource attendee even if it's not present in the directory
+      pickedRoom = {
+        id: room,
+        name: room,
+        email: room,
+        seats: 0,
+        floor: '',
+      };
     }
 
     const isAvailable = await this.isRoomAvailable(client, startTime, endTime, pickedRoom.email);
@@ -328,9 +336,17 @@ export class CalenderService {
       throw new ForbiddenException('Not allowed to update this event');
     }
 
-    const pickedRoom = extractRoomByEmail(rooms, room);
+    let pickedRoom = extractRoomByEmail(rooms, room);
     if (!pickedRoom) {
-      throw new NotFoundException('Incorrect room picked!');
+      // Allow updating to a resource from other domains by treating the
+      // provided email as a valid resource attendee
+      pickedRoom = {
+        id: room,
+        name: room,
+        email: room,
+        seats: 0,
+        floor: '',
+      };
     }
 
     // check if event room is available
