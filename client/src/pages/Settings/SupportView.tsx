@@ -20,7 +20,7 @@ const SettingsButton = styled(Button)(({ theme: _ }) => ({
 export default function SupportView() {
   const onReportBugClick = () => {
     const url = constants.bugReportUrl;
-    if (secrets.appEnvironment === 'chrome') {
+    if ((secrets.appEnvironment === 'chrome' || secrets.appEnvironment === 'firefox') && typeof chrome !== 'undefined' && chrome?.tabs?.create) {
       chrome.tabs.create({
         url: url,
         active: true,
@@ -32,7 +32,7 @@ export default function SupportView() {
 
   const onRequestFeatureClick = () => {
     const url = constants.featureRequestUrl;
-    if (secrets.appEnvironment === 'chrome') {
+    if ((secrets.appEnvironment === 'chrome' || secrets.appEnvironment === 'firefox') && typeof chrome !== 'undefined' && chrome?.tabs?.create) {
       chrome.tabs.create({
         url: url,
         active: true,

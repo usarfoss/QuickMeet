@@ -34,7 +34,9 @@
     "build:watch": "tsc -b && vite build --watch",
     "build": "tsc -b && vite build",
     "chrome:build": "npm run chrome:generate-manifest && tsc -b && vite build --mode chrome",
-    "chrome:generate-manifest": "node generate-manifest.js",
+    "chrome:generate-manifest": "node generate-manifest.js chrome",
+    "firefox:generate-manifest": "node generate-manifest.js firefox",
+    "firefox:build": "npm run firefox:generate-manifest && tsc -b && vite build --mode firefox",
     "serve": "npx http-server build_web --port 3000",
     "lint": "eslint \"{src}/**/*.ts\" --fix"
   },
