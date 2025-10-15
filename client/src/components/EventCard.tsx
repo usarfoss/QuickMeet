@@ -128,6 +128,7 @@ interface EventCardProps {
   onDelete?: (id?: string) => void;
   handleEditClick?: (id: string) => void;
   handleEventResponse?: (eventId: string, response: string) => void;
+  handleEndMeeting?: (eventId: string) => void;
 }
 
 interface ChipData {
@@ -143,7 +144,7 @@ interface ChipData {
   action?: () => void;
 }
 
-const EventCard = ({ sx, event, onDelete, handleEditClick, isEditable, handleEventResponse, hideMenu }: EventCardProps) => {
+const EventCard = ({ sx, event, onDelete, handleEditClick, isEditable, handleEventResponse, handleEndMeeting, hideMenu }: EventCardProps) => {
   const [chips, setChips] = useState<ChipData[]>([]);
   const [isOngoingEvent, setIsOngoingEvent] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -231,6 +232,13 @@ const EventCard = ({ sx, event, onDelete, handleEditClick, isEditable, handleEve
           Edit
         </MenuItem>,
       );
+      if (isOngoingEvent) {
+        menuItems.push(
+          <MenuItem key="end" onClick={onEndMeetingClick}>
+            End meeting
+          </MenuItem>,
+        );
+      }
       menuItems.push(
         <MenuItem key="delete" onClick={handleDeleteClick}>
           Delete
@@ -271,6 +279,11 @@ const EventCard = ({ sx, event, onDelete, handleEditClick, isEditable, handleEve
 
   const handleDeleteClick = () => {
     typeof onDelete === 'function' && onDelete(event.eventId);
+    setAnchorEl(null);
+  };
+
+  const onEndMeetingClick = () => {
+    typeof handleEndMeeting === 'function' && handleEndMeeting(event.eventId!);
     setAnchorEl(null);
   };
 
