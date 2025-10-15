@@ -7,6 +7,7 @@ interface Preferences {
   seats: number;
   title?: string;
   floor?: string;
+  language?: string; // e.g., 'en', 'es', 'fr'
 }
 
 interface PreferencesContextType {
@@ -32,6 +33,7 @@ export const PreferencesProvider = ({ children }: PreferencesProviderProps) => {
     duration: defaultPreferences.duration,
     seats: defaultPreferences.seats,
     title: defaultPreferences.title,
+    language: 'en',
   });
   const [loading, setLoading] = useState(true);
 
@@ -40,7 +42,7 @@ export const PreferencesProvider = ({ children }: PreferencesProviderProps) => {
       const savedPreferences = await cacheService.get('preferences');
       if (savedPreferences) {
         const parsedPref = JSON.parse(savedPreferences);
-        setPreferences(parsedPref);
+        setPreferences({ language: 'en', ...parsedPref });
       }
 
       setLoading(false);

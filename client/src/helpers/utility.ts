@@ -204,3 +204,38 @@ export const isPastDate = (date: string | Dayjs | undefined): boolean => {
 
   return selectedDate.isBefore(today);
 };
+
+// i18n minimal implementation
+type TranslationDict = Record<string, Record<string, string>>;
+
+const translations: TranslationDict = {
+  en: {
+    preferences: 'Preferences',
+    support: 'Support',
+    save: 'Save',
+    savedSuccessfully: 'Saved successfully!',
+    noPreference: 'No preference',
+    selectPreferredFloor: 'Select preferred floor',
+    selectPreferredDuration: 'Select preferred meeting duration',
+    selectPreferredCapacity: 'Select preferred room capacity',
+    addPreferredTitle: 'Add preferred title',
+    language: 'Language',
+  },
+  es: {
+    preferences: 'Preferencias',
+    support: 'Soporte',
+    save: 'Guardar',
+    savedSuccessfully: '¡Guardado con éxito!',
+    noPreference: 'Sin preferencia',
+    selectPreferredFloor: 'Selecciona piso preferido',
+    selectPreferredDuration: 'Selecciona duración de reunión',
+    selectPreferredCapacity: 'Selecciona capacidad de sala',
+    addPreferredTitle: 'Agregar título preferido',
+    language: 'Idioma',
+  },
+};
+
+export function translate(key: string, lang: string = 'en'): string {
+  const locale = translations[lang] ? lang : 'en';
+  return translations[locale][key] ?? key;
+}

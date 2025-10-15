@@ -2,7 +2,7 @@ import { DropdownOption } from '@/components/Dropdown';
 import Dropdown from '@/components/Dropdown';
 import StyledTextField from '@/components/StyledTextField';
 import { usePreferences } from '@/context/PreferencesContext';
-import { createDropdownOptions, isChromeExt, populateDurationOptions, populateRoomCapacity, renderError } from '@/helpers/utility';
+import { createDropdownOptions, isChromeExt, populateDurationOptions, populateRoomCapacity, renderError, translate } from '@/helpers/utility';
 import { Box, Button, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -20,6 +20,7 @@ export default function PreferenceView() {
     duration: '30',
     seats: 1,
     title: '',
+    language: 'en',
   });
 
   // Dropdown options state
@@ -33,6 +34,7 @@ export default function PreferenceView() {
 
   // Context or global state
   const { preferences, setPreferences } = usePreferences();
+  const lang = preferences.language || 'en';
 
   // Derived data
   const durations = populateDurationOptions();
@@ -40,18 +42,19 @@ export default function PreferenceView() {
   useEffect(() => {
     const init = (floors: string[], capacities: string[]) => {
       const floorOptions = createDropdownOptions(floors);
-      floorOptions.unshift({ text: 'No preference', value: '' });
+      floorOptions.unshift({ text: translate('noPreference', lang), value: '' });
 
       setFloorOptions(floorOptions);
       setRoomCapacityOptions(createDropdownOptions(capacities));
       setDurationOptions(createDropdownOptions(durations, 'time'));
 
-      const { floor, duration, title, seats } = preferences;
+      const { floor, duration, title, seats, language } = preferences;
       setFormData({
         floor: floor || '',
         title: title || '',
         duration: String(duration) || durations[0],
         seats: seats || 1,
+        language: language || 'en',
       });
     };
 
@@ -93,9 +96,10 @@ export default function PreferenceView() {
       floor: formData.floor,
       title: formData.title,
       duration: Number(formData.duration),
+      language: formData.language,
     });
 
-    toast.success('Saved successfully!');
+    toast.success(translate('savedSuccessfully', lang));
   };
 
   return (
@@ -125,9 +129,30 @@ export default function PreferenceView() {
         >
           <Dropdown
             sx={{ borderTopLeftRadius: 10, borderTopRightRadius: 10, height: '60px' }}
+            id="language"
+            value={formData.language}
+            placeholder={translate('language', lang)}
+            options={[
+              { text: 'English', value: 'en' },
+              { text: 'Español', value: 'es' },
+            ]}
+            onChange={handleInputChange}
+            icon={
+              <TitleIcon
+                sx={[
+                  (theme) => ({
+                    color: theme.palette.grey[50],
+                  }),
+                ]}
+              />
+            }
+          />
+
+          <Dropdown
+            sx={{ borderTopLeftRadius: 10, borderTopRightRadius: 10, height: '60px' }}
             id="floor"
             value={formData.floor}
-            placeholder={'Select preferred floor'}
+            placeholder={translate('selectPreferredFloor', lang)}
             options={floorOptions}
             onChange={handleInputChange}
             icon={
@@ -147,7 +172,7 @@ export default function PreferenceView() {
             value={formData.duration}
             options={durationOptions}
             onChange={handleInputChange}
-            placeholder={'Select preferred meeting duration'}
+            placeholder={translate('selectPreferredDuration', lang)}
             icon={
               <HourglassBottomRoundedIcon
                 sx={[
@@ -162,7 +187,7 @@ export default function PreferenceView() {
           <Dropdown
             sx={{ height: '60px', borderBottomLeftRadius: 15, borderBottomRightRadius: 15 }}
             id="seats"
-            placeholder={'Select preferred room capacity'}
+            placeholder={translate('selectPreferredCapacity', lang)}
             value={formData.seats + ''}
             options={roomCapacityOptions}
             onChange={handleInputChange}
@@ -189,7 +214,7 @@ export default function PreferenceView() {
               />
             }
             id="title"
-            placeholder="Add preferred title"
+            placeholder={translate('addPreferredTitle', lang)}
             onChange={handleInputChange}
           />
         </Box>
@@ -222,7 +247,7 @@ export default function PreferenceView() {
           ]}
         >
           <Typography variant="h6" fontWeight={700}>
-            Save
+            {translate('save', lang)}
           </Typography>
         </Button>
       </Box>
