@@ -2,6 +2,7 @@ import { DropdownOption } from '@/components/Dropdown';
 import Dropdown from '@/components/Dropdown';
 import StyledTextField from '@/components/StyledTextField';
 import ThemeModeToggle from '@/components/ThemeModeToggle';
+import UserProfile from '@/components/UserProfile';
 import { usePreferences } from '@/context/PreferencesContext';
 import { createDropdownOptions, isChromeExt, populateDurationOptions, populateRoomCapacity, renderError } from '@/helpers/utility';
 import { Box, Button, Typography } from '@mui/material';
@@ -115,14 +116,16 @@ export default function PreferenceView() {
   };
 
   return (
-    <Box
-      mx={2}
-      mt={1}
-      sx={{
-        background: isChromeExt ? 'rgba(255, 255, 255, 0.4)' : 'rgba(245, 245, 245, 0.5);',
-        borderRadius: 2,
-      }}
-    >
+    <>
+      <UserProfile />
+      <Box
+        mx={2}
+        mt={1}
+        sx={{
+          background: isChromeExt ? 'rgba(255, 255, 255, 0.4)' : 'rgba(245, 245, 245, 0.5);',
+          borderRadius: 2,
+        }}
+      >
       <Box
         sx={{
           px: 1,
@@ -247,5 +250,6 @@ export default function PreferenceView() {
         </Button>
       </Box>
     </Box>
+    </>
   );
 }
