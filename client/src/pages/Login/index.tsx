@@ -1,5 +1,6 @@
 import { Box, Button, Typography } from '@mui/material';
 import { GoogleIcon } from '@components/CustomIcons';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { secrets } from '@config/secrets';
 import toast from 'react-hot-toast';
@@ -11,9 +12,12 @@ const Login = () => {
   const { state } = useLocation();
   const errorMessage = state?.message;
 
-  if (errorMessage) {
-    toast.error(errorMessage);
-  }
+  // ✅ Show toast only once on mount when there's an error
+  useEffect(() => {
+    if (errorMessage) {
+      toast.error(errorMessage);
+    }
+  }, [errorMessage]);
 
   async function onSignInClick(): Promise<void> {
     await api.login();
@@ -36,6 +40,7 @@ const Login = () => {
           {secrets.appSlogan}
         </Typography>
       </Box>
+
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 4 }}>
         <Box sx={{ px: isChromeExt ? 3 : 10 }}>
           <Button
@@ -51,7 +56,7 @@ const Login = () => {
                 zIndex: 101,
                 '& .MuiButton-startIcon': {
                   marginRight: theme.spacing(3),
-                  marginTop: theme.spacing(-0.55), // Adjusted margin
+                  marginTop: theme.spacing(-0.55),
                 },
               }),
             ]}
@@ -69,3 +74,4 @@ const Login = () => {
 };
 
 export default Login;
+
