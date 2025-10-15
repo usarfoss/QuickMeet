@@ -9,7 +9,16 @@ export class EncryptionService {
   private key: Buffer;
 
   constructor(@Inject(appConfig.KEY) private config: ConfigType<typeof appConfig>) {
-    this.key = Buffer.from(this.config.encryptionKey, 'hex');
+    // Ensure the encryption key is provided before attempting to convert it to a Buffer
+    if (!this.config.encryptionKey) {
+      throw new InternalServerErrorException('Missing ENCRYPTION_KEY environment variable. See server/.env or server/.env.example');
+    }
+
+    try {
+      this.key = Buffer.from(this.config.encryptionKey, 'hex');
+    } catch (err) {
+      throw new InternalServerErrorException('Invalid ENCRYPTION_KEY: must be a hex string.');
+    }
 
     if (this.key.length !== 32) {
       throw new InternalServerErrorException('Invalid ENCRYPTION_KEY: Must be 32 bytes.');

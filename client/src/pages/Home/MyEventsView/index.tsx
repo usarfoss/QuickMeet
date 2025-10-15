@@ -5,10 +5,11 @@ import DeleteConfirmationView from '@components/DeleteConfirmationView';
 import EventCard from '@components/EventCard';
 import { ROUTES } from '@config/routes';
 import { FormData } from '@helpers/types';
-import { Box, Divider, Skeleton, Stack, Typography } from '@mui/material';
+import { Box, Divider, Skeleton, Stack, Typography, Link } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { BookRoomDto, EventResponse, IConferenceRoom } from '@quickmeet/shared';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '@/context/TranslationContext';
 import { convertToRFC3339, getTimeZoneString, renderError } from '@helpers/utility';
 import toast from 'react-hot-toast';
 import EditEventsView from './EditEventsView';
@@ -288,9 +289,12 @@ export default function MyEventsView({ redirectedDate }: MyEventsViewProps) {
       ) : (
         <>
           {events.length == 0 ? (
-            <Typography mt={3} variant="h6">
-              No events to show
-            </Typography>
+            <Box mt={3}>
+              <Typography variant="h6">{t('noEvents')}</Typography>
+              <Link href={ROUTES.home} sx={{ display: 'block', mt: 1 }}>
+                {t('createContent')}
+              </Link>
+            </Box>
           ) : (
             <Box
               sx={{
