@@ -161,10 +161,12 @@ const EventCard = ({ sx, event, onDelete, handleEditClick, isEditable, handleEve
     const chips: ChipData[] = createChips(event);
     setChips(chips);
 
-    createMenuItems();
-
     createResponseIcon();
   }, [event]);
+
+  useEffect(() => {
+    createMenuItems();
+  }, [event, isOngoingEvent]);
 
   const setOngoingEvent = () => {
     const startInMs = new Date(event.start!).getTime();
