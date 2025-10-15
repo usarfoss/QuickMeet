@@ -18,6 +18,21 @@
 </p>
 
 Quick Meet enhances productivity by minimizing the time spent finding and securing meeting rooms in Google calendar, ensuring a smooth workflow for teams and managers.
+### Supported browsers and inclusivity
+
+Quick Meet is designed to work across modern, standards-compliant browsers. We avoid user‑agent sniffing and rely on feature detection and progressive enhancement.
+
+- Supported (web application): last 2 versions of Chromium, Firefox, and Safari; other modern browsers that meet the `browserslist` target in `client/package.json`.
+- Not targeted: legacy/obsolete browsers that are “dead” per `browserslist`, and Opera Mini.
+- Progressive enhancement: CSS is autoprefixed and JavaScript is transpiled for wider compatibility. Visible focus styles are provided for keyboard users, and reduced motion preferences are honored.
+
+Chrome Extension vs Web App
+- The Chrome Extension build uses Chrome’s extension APIs (e.g., `chrome.storage`). The web build uses web‑standard alternatives (e.g., `localStorage`). Non‑Chrome users should use the web app build (`npm run --prefix client start` or serve the `client/build_web` output) instead of the extension.
+
+Accessibility
+- Keyboard: Focus indicators are visible on interactive elements.
+- Motion: Respects `prefers-reduced-motion`.
+- Semantics: Built with semantic HTML and MUI components that include ARIA attributes by default.
 
 ### Key Features:
 - **Quick Meeting Setup**: Book a room in seconds by selecting start time, seat requirements, and an optional floor preference.

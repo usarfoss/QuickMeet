@@ -1,11 +1,21 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import legacy from '@vitejs/plugin-legacy';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   return {
     // mode: 'development',
-    plugins: [react()],
+    plugins: [
+      react(),
+      legacy({
+        // Target browsers are resolved from browserslist in package.json
+        // Additional modern fallback for older Safari/Firefox/Edge
+        modernPolyfills: true,
+        renderLegacyChunks: true,
+        additionalLegacyPolyfills: ['whatwg-fetch'],
+      }),
+    ],
     resolve: {
       alias: {
         '@': '/src',
