@@ -1,94 +1,77 @@
-import { Box, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
-import TopNavigationBar from './TopNavigationBar';
-import BookRoomView from './BookRoomView';
-import MyEventsView from './MyEventsView';
-import { Link, useLocation } from 'react-router-dom';
-import CelebrationRoundedIcon from '@mui/icons-material/CelebrationRounded';
+import React, { useState, useEffect } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
+import { RESOURCE_TYPES, getResourceTypeById } from '@/config/resourceTypes';
+import ResourceTypeSelector from '@/components/ResourceTypeSelector';
+import EventCard from '@/components/EventCard';
+import { Box, Typography, Grid, Alert } from '@mui/material';
 
-const ExtensionRedirectPrompt = () => {
+const Home: React.FC = () => {
+  const { t } = useLanguage();
+  const [selectedResourceType, setSelectedResourceType] = useState<string>('rooms');
+  const [events, setEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Fetch events for the selected resource type
+    fetchEvents(selectedResourceType);
+  }, [selectedResourceType]);
+
+  const fetchEvents = async (resourceType: string) => {
+    try {
+      // Replace with actual API call to hr-portal
+      const response = await fetch(`/api/events?resourceType=${resourceType}`);
+      const data = await response.json();
+      setEvents(data.events || []);
+    } catch (error) {
+      console.error('Failed to fetch events:', error);
+      setEvents([]);
+    }
+  };
+
+  const currentResourceType = getResourceTypeById(selectedResourceType);
+
   return (
-    <Box
-      sx={{
-        flexGrow: 1,
-        position: 'relative',
-      }}
-    >
-      <Box
-        display={'flex'}
-        alignItems={'center'}
-        sx={{
-          flexDirection: 'column',
-          zIndex: 100,
-          mt: 20,
-          px: 4,
-        }}
-      >
-        <CelebrationRoundedIcon fontSize="large" />
-        <Typography variant="h5" mt={2}>
-          You're all set!
-        </Typography>
-        <Typography fontSize="1em" mt={2}>
-          Jump back into the extension to get started, or you may explore the{' '}
-          <Link to={'/'} onClick={() => window.location.reload()}>
-            webapp
-          </Link>
-        </Typography>
-      </Box>
+    <Box>
+      <Typography variant="h4" gutterBottom>
+        {t('welcome')}
+      </Typography>
+      
+      <Typography variant="body1" color="text.secondary" gutterBottom>
+        {t('resource_type')}:
+      </Typography>
+      
+      <ResourceTypeSelector
+        value={selectedResourceType}
+        onChange={setSelectedResourceType}
+      />
+
+      {currentResourceType && (
+        <Box sx={{ mb: 3 }}>
+          <Typography variant="h5" gutterBottom>
+            {currentResourceType.icon} {t(currentResourceType.name.toLowerCase())}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Available resources: {currentResourceType.resources.map(r => r.name).join(', ')}
+          </Typography>
+        </Box>
+      )}
+
+      <Grid container spacing={3}>
+        {events.length === 0 ? (
+          <Grid item xs={12}>
+            <Alert severity="info">
+              No events found for the selected resource type.
+            </Alert>
+          </Grid>
+        ) : (
+          events.map((event) => (
+            <Grid item xs={12} sm={6} md={4} key={event.id}>
+              <EventCard event={event} />
+            </Grid>
+          ))
+        )}
+      </Grid>
     </Box>
   );
 };
 
-export default function Home() {
-  const [tabIndex, setTabIndex] = useState(0);
-  const { state } = useLocation();
-  const [redirectedDate, setRedirectedDate] = useState<string | undefined>();
-  const [extensionRedirectMessage, setExtensionRedirectMessage] = useState(null);
-
-  useEffect(() => {
-    const message = state?.message;
-    setExtensionRedirectMessage(message);
-  }, []);
-
-  const onRoomBooked = (date?: string) => {
-    setTabIndex(1);
-    setRedirectedDate(date);
-  };
-
-  const handleTabChange = (newValue: number) => {
-    setTabIndex(newValue);
-  };
-
-  if (extensionRedirectMessage) {
-    return <ExtensionRedirectPrompt />;
-  }
-
-  return (
-    <Box
-      sx={{
-        flexGrow: 1,
-        overflowY: 'auto',
-        paddingBottom: '56px',
-        position: 'relative',
-      }}
-    >
-      <Box
-        display={'flex'}
-        alignItems={'center'}
-        sx={{
-          zIndex: 100,
-        }}
-      >
-        <TopNavigationBar
-          sx={{
-            pr: 1,
-          }}
-          tabIndex={tabIndex}
-          handleTabChange={handleTabChange}
-        />
-      </Box>
-      {tabIndex === 0 && <BookRoomView onRoomBooked={onRoomBooked} />}
-      {tabIndex === 1 && <MyEventsView redirectedDate={redirectedDate} />}
-    </Box>
-  );
-}
+export default Home;

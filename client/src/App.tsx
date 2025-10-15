@@ -8,35 +8,41 @@ import { ROUTES } from './config/routes';
 import Settings from '@/pages/Settings';
 import BaseLayout from '@/pages/BaseLayout';
 import OAuth from '@/pages/Oauth';
+import { LanguageProvider } from '@/context/LanguageContext';
+import { UserProvider } from '@/context/UserContext';
 
 function App() {
   return (
     <AppTheme>
-      <Routes>
-        <Route
-          element={
-            <BaseLayout>
-              <Outlet />
-            </BaseLayout>
-          }
-        >
-          <Route path={ROUTES.home} element={<Home />} />
-          <Route path={ROUTES.signIn} element={<Login />} />
-          <Route path={ROUTES.oauth} element={<OAuth />} />
-          <Route path={ROUTES.settings} element={<Settings />} />
-        </Route>
-      </Routes>
-      <Toaster
-        position="top-center"
-        containerStyle={{
-          fontFamily: FONT_PRIMARY,
-        }}
-        toastOptions={{
-          error: {
-            duration: 5000,
-          },
-        }}
-      />
+      <UserProvider>
+        <LanguageProvider>
+          <Routes>
+            <Route
+              element={
+                <BaseLayout>
+                  <Outlet />
+                </BaseLayout>
+              }
+            >
+              <Route path={ROUTES.home} element={<Home />} />
+              <Route path={ROUTES.signIn} element={<Login />} />
+              <Route path={ROUTES.oauth} element={<OAuth />} />
+              <Route path={ROUTES.settings} element={<Settings />} />
+            </Route>
+          </Routes>
+          <Toaster
+            position="top-center"
+            containerStyle={{
+              fontFamily: FONT_PRIMARY,
+            }}
+            toastOptions={{
+              error: {
+                duration: 5000,
+              },
+            }}
+          />
+        </LanguageProvider>
+      </UserProvider>
     </AppTheme>
   );
 }

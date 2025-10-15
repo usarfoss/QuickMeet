@@ -1,70 +1,69 @@
-import { chromeBackground, isChromeExt } from '@/helpers/utility';
-import { Stack, styled } from '@mui/material';
-import { ReactNode } from 'react';
-import MuiCard from '@mui/material/Card';
+import React from 'react';
+import { Outlet } from 'react-router-dom';
+import { styled } from '@mui/material/styles';
+import { Box, AppBar, Toolbar, Container, Button } from '@mui/material';
+import { useUser } from '@/context/UserContext';
+import { useLanguage } from '@/context/LanguageContext';
+import UserProfile from '@/components/UserProfile';
+import LanguageSelector from '@/components/LanguageSelector';
 
-const ChromeContainer = styled(MuiCard)(({ theme }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  alignSelf: 'center',
-  textAlign: 'center',
-  paddingBottom: 0,
-  gap: theme.spacing(2),
-  width: '480px',
-  height: '600px',
-  ...chromeBackground,
-  overflow: 'hidden',
-  borderRadius: isChromeExt ? 0 : 'auto',
+const StyledAppBar = styled(AppBar)(({ theme }) => ({
+  backgroundColor: theme.palette.background.paper,
+  color: theme.palette.text.primary,
+  boxShadow: 'none',
+  borderBottom: `1px solid ${theme.palette.divider}`,
 }));
 
-const WebContainer = styled(Stack)(({ theme: _ }) => ({
-  textAlign: 'center',
+const MainContent = styled(Box)({
   minHeight: '100vh',
-  justifyContent: 'center',
-  position: 'relative',
-  overflow: 'hidden',
-  ...chromeBackground,
-}));
+  paddingTop: '64px', // AppBar height
+});
 
-const Card = styled(MuiCard)(({ theme }) => ({
-  display: 'flex',
-  flexGrow: 1,
-  position: 'relative',
-  justifyContent: 'flex-end',
-  flexDirection: 'column',
-  alignSelf: 'center',
-  textAlign: 'center',
-  width: '100%',
-  maxHeight: '620px',
-  borderRadius: 20,
-  boxShadow: '0 8px 20px 0 rgba(0,0,0,0.1)',
-  background: 'linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.6) 100%)',
-  border: 'none',
-  [theme.breakpoints.up('sm')]: {
-    maxWidth: '450px',
-  },
-  [theme.breakpoints.down('sm')]: {
-    maxWidth: '390px',
-  },
-  zIndex: 1,
-}));
+const BaseLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
+  const { user, logout } = useUser();
+  const { t } = useLanguage();
 
-interface BaseLayoutProps {
-  children: ReactNode;
-}
+  return (
+    <Box>
+      <StyledAppBar position="fixed">
+        <Toolbar>
+          <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Typography variant="h6" component="div" sx={{ fontWeight: 'bold' }}>
+              QuickMeet
+            </Typography>
+          </Box>
+          
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <LanguageSelector />
+            
+            {user ? (
+              <>
+                <UserProfile />
+                <Button 
+                  variant="outlined" 
+                  size="small" 
+                  onClick={logout}
+                  sx={{ ml: 1 }}
+                >
+                  {t('logout')}
+                </Button>
+              </>
+            ) : (
+              <Button variant="contained" size="small">
+                {t('login')}
+              </Button>
+            )}
+          </Box>
+        </Toolbar>
+      </StyledAppBar>
 
-const BaseLayout = ({ children }: BaseLayoutProps) => {
-  // web view
-  if (!isChromeExt) {
-    return (
-      <WebContainer direction="column" justifyContent="space-between">
-        <Card variant="outlined">{children}</Card>
-      </WebContainer>
-    );
-  }
-
-  // chrome view
-  return <ChromeContainer>{children}</ChromeContainer>;
+      <MainContent>
+        <Container maxWidth="lg" sx={{ py: 3 }}>
+          {children || <Outlet />}
+        </Container>
+      </MainContent>
+    </Box>
+  );
 };
 
 export default BaseLayout;
