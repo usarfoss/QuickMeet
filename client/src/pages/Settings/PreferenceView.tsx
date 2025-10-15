@@ -1,6 +1,7 @@
 import { DropdownOption } from '@/components/Dropdown';
 import Dropdown from '@/components/Dropdown';
 import StyledTextField from '@/components/StyledTextField';
+import ThemeModeToggle from '@/components/ThemeModeToggle';
 import { usePreferences } from '@/context/PreferencesContext';
 import { createDropdownOptions, isChromeExt, populateDurationOptions, populateRoomCapacity, renderError } from '@/helpers/utility';
 import { Box, Button, Typography } from '@mui/material';
@@ -192,6 +193,10 @@ export default function PreferenceView() {
             placeholder="Add preferred title"
             onChange={handleInputChange}
           />
+        </Box>
+
+        <Box sx={{ mt: 2, px: 1 }}>
+          <ThemeModeToggle />
         </Box>
       </Box>
 
