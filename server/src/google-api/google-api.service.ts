@@ -234,4 +234,16 @@ export class GoogleApiService implements IGoogleApiService {
 
     return res.data?.people || [];
   }
+
+  async getUserInfo(oauth2Client: OAuth2Client) {
+    const oauth2 = google.oauth2({ version: 'v2', auth: oauth2Client });
+
+    const [err, res]: [GaxiosError, GaxiosResponse<any>] = await to(oauth2.userinfo.get());
+
+    if (err) {
+      GoogleAPIErrorMapper.handleError(err);
+    }
+
+    return res.data;
+  }
 }
