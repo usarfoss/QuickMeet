@@ -3,8 +3,10 @@ import Dropdown from '@/components/Dropdown';
 import StyledTextField from '@/components/StyledTextField';
 import { usePreferences } from '@/context/PreferencesContext';
 import { createDropdownOptions, isChromeExt, populateDurationOptions, populateRoomCapacity, renderError } from '@/helpers/utility';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, FormControl, InputLabel, MenuItem, Select, Typography, SelectChangeEvent } from '@mui/material';
+import { Theme } from '@mui/material/styles';
 import { useEffect, useState } from 'react';
+import { useThemeMode, ThemeModePreference } from '@/context/ThemeModeContext';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import EventSeatRoundedIcon from '@mui/icons-material/EventSeatRounded';
@@ -13,9 +15,16 @@ import StairsIcon from '@mui/icons-material/Stairs';
 import TitleIcon from '@mui/icons-material/Title';
 import { useApi } from '@/context/ApiContext';
 
+type FormData = {
+  floor: string;
+  duration: string;
+  seats: number;
+  title: string;
+};
+
 export default function PreferenceView() {
   // Form state
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     floor: '',
     duration: '30',
     seats: 1,
@@ -33,6 +42,7 @@ export default function PreferenceView() {
 
   // Context or global state
   const { preferences, setPreferences } = usePreferences();
+  const { mode, setMode } = useThemeMode();
 
   // Derived data
   const durations = populateDurationOptions();
@@ -81,7 +91,7 @@ export default function PreferenceView() {
   }, []);
 
   const handleInputChange = (id: string, value: string | number) => {
-    setFormData((prevData) => ({
+    setFormData((prevData: FormData) => ({
       ...prevData,
       [id]: value,
     }));
@@ -113,6 +123,23 @@ export default function PreferenceView() {
           py: 1,
         }}
       >
+        {/* Theme selector */}
+        <Box sx={{ bgcolor: 'white', borderRadius: 2, mb: 1, p: 1, textAlign: 'left' }}>
+          <FormControl fullWidth>
+            <InputLabel id="theme-mode-label">Theme</InputLabel>
+            <Select
+              labelId="theme-mode-label"
+              id="theme-mode"
+              value={mode}
+              label="Theme"
+              onChange={(e: SelectChangeEvent) => setMode(e.target.value as ThemeModePreference)}
+            >
+              <MenuItem value={'system'}>System</MenuItem>
+              <MenuItem value={'light'}>Light</MenuItem>
+              <MenuItem value={'dark'}>Dark</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
         <Box
           sx={{
             bgcolor: 'white',
@@ -133,7 +160,7 @@ export default function PreferenceView() {
             icon={
               <StairsIcon
                 sx={[
-                  (theme) => ({
+                  (theme: Theme) => ({
                     color: theme.palette.grey[50],
                   }),
                 ]}
@@ -151,7 +178,7 @@ export default function PreferenceView() {
             icon={
               <HourglassBottomRoundedIcon
                 sx={[
-                  (theme) => ({
+                  (theme: Theme) => ({
                     color: theme.palette.grey[50],
                   }),
                 ]}
@@ -169,7 +196,7 @@ export default function PreferenceView() {
             icon={
               <EventSeatRoundedIcon
                 sx={[
-                  (theme) => ({
+                  (theme: Theme) => ({
                     color: theme.palette.grey[50],
                   }),
                 ]}
@@ -182,7 +209,7 @@ export default function PreferenceView() {
             startIcon={
               <TitleIcon
                 sx={[
-                  (theme) => ({
+                  (theme: Theme) => ({
                     color: theme.palette.grey[50],
                   }),
                 ]}
@@ -212,7 +239,7 @@ export default function PreferenceView() {
           variant="contained"
           disableElevation
           sx={[
-            (theme) => ({
+            (theme: Theme) => ({
               py: 2,
               backgroundColor: theme.palette.common.white,
               borderRadius: 15,
