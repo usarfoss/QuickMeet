@@ -250,11 +250,12 @@ export class CalenderMockDb {
     const emailPool = ['john.doe@example.com', 'jane.smith@example.com', 'alice.johnson@example.com', 'bob.williams@example.com', 'charlie.brown@example.com'];
     event.organizer = { email: emailPool[Math.floor(Math.random() * emailPool.length)] };
 
+    const newEvent = { ...event, id: randomId };
     const events = await this.getFromCache('events', []);
-    events.push({ ...event, id: randomId });
+    events.push(newEvent);
     await this.saveToCache('events', events);
 
-    return event;
+    return newEvent;
   }
 
   async getEvent(eventId: string): Promise<calendar_v3.Schema$Event | undefined> {
