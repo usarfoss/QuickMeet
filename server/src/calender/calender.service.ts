@@ -517,4 +517,64 @@ export class CalenderService {
 
     return searchedPeople;
   }
+
+  async endEvent(client: OAuth2Client, eventId: string): Promise<EventUpdateResponse> {
+    const event = await this.googleApiService.getCalenderEvent(client, eventId);
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    const currentTime = new Date().toISOString();
+    const startTime = new Date(event.start.dateTime);
+    const now = new Date();
+
+    if (now < startTime) {
+      throw new BadRequestException('Cannot end a meeting that has not started yet');
+    }
+
+    if (now > new Date(event.end.dateTime)) {
+      throw new BadRequestException('Meeting has already ended');
+    }
+
+    const updatedEvent: calendar_v3.Schema$Event = {
+      ...event,
+      end: {
+        dateTime: currentTime,
+        timeZone: event.end.timeZone,
+      },
+    };
+
+    const result = await this.googleApiService.updateCalenderEvent(client, eventId, updatedEvent);
+
+    this.logger.log('[EndEvent] Meeting has been ended: ' + JSON.stringify(result));
+
+    const rooms = await this.authService.getDirectoryResources(client);
+    let room: IConferenceRoom | null = null;
+
+    if (event.attendees) {
+      for (const attendee of event.attendees) {
+        if (attendee.resource) {
+          room = rooms.find((_room) => _room.email === attendee.email);
+          break;
+        }
+      }
+    }
+
+    const eventResponse: EventResponse = {
+      eventId: result.id,
+      summary: result.summary,
+      meet: result.hangoutLink,
+      start: result.start.dateTime,
+      end: result.end.dateTime,
+      room: room?.name,
+      roomEmail: room?.email,
+      roomId: room?.id,
+      seats: room?.seats,
+      floor: room?.floor,
+      isEditable: true,
+    };
+
+    return eventResponse;
+  }
 }
