@@ -78,8 +78,16 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
           '&:focus-within': {
             border: 'none',
           },
-          maxHeight: '65px',
+          maxHeight: '150px',
           overflowY: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          '&::-webkit-scrollbar': {
+            width: '4px',
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: theme.palette.grey[300],
+            borderRadius: '4px',
+          },
         }),
       ]}
     >
@@ -112,6 +120,12 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
           inputValue={textInput}
           fullWidth
           onChange={handleSelectionChange}
+          sx={{
+            '& .MuiAutocomplete-inputRoot': {
+              flexWrap: 'wrap',
+              gap: '4px',
+            },
+          }}
           slotProps={{
             listbox: {
               sx: {
@@ -142,6 +156,8 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
                       sx={[
                         (theme) => ({
                           bgcolor: theme.palette.grey[50],
+                          width: 24,
+                          height: 24,
                         }),
                       ]}
                     />
@@ -149,6 +165,15 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
                   variant="outlined"
                   label={option.name}
                   key={key}
+                  size="small"
+                  sx={{
+                    maxWidth: '140px',
+                    '& .MuiChip-label': {
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    },
+                  }}
                   {...tagProps}
                 />
               );
