@@ -31,7 +31,9 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
   };
 
   const handleSelectionChange = (_: React.SyntheticEvent, newValue: Array<string | IPeopleInformation>) => {
-    const emails = newValue.map((option) => (typeof option === 'object' && option.email ? option.email : (option as string)));
+    const emails = newValue.map((option) =>
+      typeof option === 'object' && option.email ? option.email : (option as string)
+    );
     const filteredEmails = emails
       .join(' ')
       .split(/\s+/)
@@ -44,7 +46,9 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
 
     uniqueEmails.forEach((email) => {
       if (isEmailValid(email)) {
-        const existingPerson = newValue.find((option) => typeof option === 'object' && option.email === email) as IPeopleInformation;
+        const existingPerson = newValue.find(
+          (option) => typeof option === 'object' && option.email === email
+        ) as IPeopleInformation;
         if (existingPerson) {
           validPeople.push(existingPerson);
         } else {
@@ -63,45 +67,54 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
     }
     setTextInput('');
   };
+
   const debouncedInputChange = debounce(handleInputChange, 300);
+
   return (
     <Box
-      display="flex"
-      alignItems="center"
-      flexWrap="wrap"
       sx={[
         (theme) => ({
-          gap: '8px',
-          padding: '10px',
+          display: 'flex',
+          flexDirection: 'column',
           borderRadius: 1,
           backgroundColor: theme.palette.common.white,
-          '&:focus-within': {
-            border: 'none',
-          },
-          maxHeight: '65px',
-          overflowY: 'auto',
+          p: 1.5,
+          width: '100%',
+          boxSizing: 'border-box',
         }),
       ]}
     >
       <Box
         sx={{
-          width: '100%',
           display: 'flex',
-          flexDirection: 'row',
           alignItems: 'center',
-          mx: 1,
+          mb: 1,
         }}
       >
         <PeopleAltRoundedIcon
-          sx={[
-            (theme) => ({
-              color: theme.palette.grey[50],
-              position: 'sticky',
-              top: 0,
-              bottom: 0,
-            }),
-          ]}
+          sx={{
+            color: 'text.secondary',
+            mr: 1,
+          }}
         />
+        <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+          Attendees
+        </Typography>
+      </Box>
+
+      {/* Scrollable list area */}
+      <Box
+        sx={{
+          maxHeight: { xs: '180px', sm: '250px' },
+          overflowY: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          mb: 1,
+          px: 1,
+          pt: 0.5,
+          border: '1px solid #e0e0e0',
+          borderRadius: 1,
+        }}
+      >
         <Autocomplete
           multiple
           options={options}
@@ -139,11 +152,9 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
                     <Avatar
                       alt={option.email}
                       src={option.photo}
-                      sx={[
-                        (theme) => ({
-                          bgcolor: theme.palette.grey[50],
-                        }),
-                      ]}
+                      sx={{
+                        bgcolor: 'grey.200',
+                      }}
                     />
                   }
                   variant="outlined"
@@ -160,33 +171,19 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
               onChange={(e) => setTextInput(e.target.value)}
               type={type}
               variant="standard"
-              placeholder="Attendees"
-              slotProps={{
-                input: {
-                  ...params.InputProps,
-                  endAdornment: null,
+              placeholder="Enter attendee emails"
+              fullWidth
+              sx={{
+                '& .MuiInputBase-input': {
+                  fontSize: '0.9rem',
+                },
+                '& .MuiInput-underline:before, & .MuiInput-underline:hover:before': {
+                  borderBottom: 'none !important',
+                },
+                '& .MuiInput-underline:after': {
+                  borderBottom: 'none',
                 },
               }}
-              sx={[
-                (theme) => ({
-                  flex: 1,
-                  py: 0,
-                  px: 1,
-                  '& .MuiInputBase-input': {
-                    fontSize: theme.typography.subtitle1,
-                  },
-                  '& .MuiInputBase-input::placeholder': {
-                    color: theme.palette.primary.main,
-                    fontSize: theme.typography.subtitle1,
-                  },
-                  '& .MuiInput-underline:before, & .MuiInput-underline:hover:before': {
-                    borderBottom: 'none !important',
-                  },
-                  '& .MuiInput-underline:after': {
-                    borderBottom: 'none',
-                  },
-                }),
-              ]}
             />
           )}
           renderOption={(props, option) => {
@@ -196,21 +193,19 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
               <Box
                 key={key}
                 component="li"
-                sx={[
-                  (theme) => ({
-                    '& > img': { mr: 2, flexShrink: 0 },
-                    backgroundColor: isSelected ? theme.palette.grey[100] : 'transparent',
-                  }),
-                ]}
+                sx={{
+                  '& > img': { mr: 2, flexShrink: 0 },
+                  backgroundColor: isSelected ? 'grey.100' : 'transparent',
+                }}
                 {...optionProps}
                 gap={1}
               >
                 <Avatar src={option.photo} alt={`Image of ${option.name}`} />
                 <Box sx={{ width: '80%' }}>
-                  <Typography variant="subtitle2" noWrap={true}>
+                  <Typography variant="subtitle2" noWrap>
                     {option.name}
                   </Typography>
-                  <Typography variant="subtitle2" color="text.secondary" noWrap={true}>
+                  <Typography variant="subtitle2" color="text.secondary" noWrap>
                     {option.email}
                   </Typography>
                 </Box>
@@ -222,3 +217,4 @@ export default function AttendeeInput({ id, onChange, value, type }: AttendeeInp
     </Box>
   );
 }
+
