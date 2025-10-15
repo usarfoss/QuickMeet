@@ -57,7 +57,9 @@ export default function DeleteConfirmationView({ event, open, handleNegativeClic
         }}
       >
         <Typography variant="h4" fontWeight={700}>
-          Are you sure you want to permanently delete this event?
+          {new Date(event?.start || '').getTime() <= Date.now() && new Date(event?.end || '').getTime() >= Date.now()
+            ? 'Are you sure you want to end this meeting?'
+            : 'Are you sure you want to permanently delete this event?'}
         </Typography>
         {event && (
           <Box

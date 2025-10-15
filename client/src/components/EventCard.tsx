@@ -226,16 +226,24 @@ const EventCard = ({ sx, event, onDelete, handleEditClick, isEditable, handleEve
   const createMenuItems = () => {
     const menuItems: JSX.Element[] = [];
     if (isEditable) {
-      menuItems.push(
-        <MenuItem key="edit" onClick={onEditClick} disabled={isPastDate(event.start) ? true : false}>
-          Edit
-        </MenuItem>,
-      );
-      menuItems.push(
-        <MenuItem key="delete" onClick={handleDeleteClick}>
-          Delete
-        </MenuItem>,
-      );
+      if (isOngoingEvent) {
+        menuItems.push(
+          <MenuItem key="end" onClick={handleDeleteClick}>
+            End Meeting
+          </MenuItem>
+        );
+      } else {
+        menuItems.push(
+          <MenuItem key="edit" onClick={onEditClick} disabled={isPastDate(event.start) ? true : false}>
+            Edit
+          </MenuItem>,
+        );
+        menuItems.push(
+          <MenuItem key="delete" onClick={handleDeleteClick}>
+            Delete
+          </MenuItem>,
+        );
+      }
     } else {
       menuItems.push(
         <MenuItem disabled={event.responseStatus === 'accepted'} onClick={onAcceptClick} key="accept">
