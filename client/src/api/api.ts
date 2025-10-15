@@ -221,6 +221,37 @@ export default class Api {
       return this.handleError(error);
     }
   }
+
+  /**
+   * Convenience method to get the currently logged in user's profile.
+   * It reads the `email` cookie set by the auth flow and queries the
+   * directory endpoint to return the first matching person object.
+   */
+  async getCurrentUser(): Promise<ApiResponse<any>> {
+    try {
+      // read email from cookie (client-side only)
+      let email: string | undefined;
+      if (typeof document !== 'undefined' && document.cookie) {
+        const m = document.cookie.match(new RegExp('(?:^|; )' + 'email'.replace(/([.$?*|{}()[]\\\\\/\\+^])/g, '\\$1') + '=([^;]*)'));
+        email = m ? decodeURIComponent(m[1]) : undefined;
+      }
+
+      if (!email) {
+        return this.createReply('error', 'No logged in user found', null);
+      }
+
+      const res = await this.client.get('/api/directory/people', {
+        params: { email },
+      });
+
+      const people = res.data?.data;
+      const me = (Array.isArray(people) && (people.find((p: any) => p.email === email) || people[0])) || null;
+
+      return this.createReply('success', '', me) as ApiResponse<any>;
+    } catch (error: any) {
+      return this.handleError(error);
+    }
+  }
   async getFloors() {
     try {
       const res = await this.client.get('/api/floors');
