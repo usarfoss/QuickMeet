@@ -146,6 +146,18 @@ export class CalenderController {
     return createResponse(deleted, 'Event has been deleted');
   }
 
+  @UseGuards(AuthGuard)
+  @UseInterceptors(OauthInterceptor)
+  @Put('/event/end')
+  async endEvent(@_OAuth2Client() client: OAuth2Client, @Body('eventId') eventId: string): Promise<ApiResponse<EventUpdateResponse>> {
+    if (!eventId) {
+      throw new BadRequestException('No event id provided');
+    }
+
+    const updatedEvent = await this.calenderService.endEvent(client, eventId);
+    return createResponse(updatedEvent, 'Meeting has been ended');
+  }
+
   @SkipThrottle()
   @UseGuards(AuthGuard)
   @Get('/floors')
