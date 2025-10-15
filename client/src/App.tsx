@@ -2,6 +2,8 @@ import { Outlet, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import AppTheme from './theme/AppTheme';
+import { usePreferences } from '@/context/PreferencesContext';
+import { translate } from '@/helpers/utility';
 import { Toaster } from 'react-hot-toast';
 import { FONT_PRIMARY } from './theme/primitives/typography';
 import { ROUTES } from './config/routes';
@@ -10,6 +12,8 @@ import BaseLayout from '@/pages/BaseLayout';
 import OAuth from '@/pages/Oauth';
 
 function App() {
+  const { preferences } = usePreferences();
+  const lang = preferences.language || 'en';
   return (
     <AppTheme>
       <Routes>
