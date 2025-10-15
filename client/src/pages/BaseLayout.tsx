@@ -1,7 +1,8 @@
 import { chromeBackground, isChromeExt } from '@/helpers/utility';
-import { Stack, styled } from '@mui/material';
+import { Stack, styled, Box } from '@mui/material';
 import { ReactNode } from 'react';
 import MuiCard from '@mui/material/Card';
+import ThemeModeToggle from '@/components/ThemeModeToggle';
 
 const ChromeContainer = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -58,13 +59,23 @@ const BaseLayout = ({ children }: BaseLayoutProps) => {
   if (!isChromeExt) {
     return (
       <WebContainer direction="column" justifyContent="space-between">
+        <Box sx={{ position: 'absolute', top: 16, right: 16, zIndex: 1000 }}>
+          <ThemeModeToggle />
+        </Box>
         <Card variant="outlined">{children}</Card>
       </WebContainer>
     );
   }
 
   // chrome view
-  return <ChromeContainer>{children}</ChromeContainer>;
+  return (
+    <ChromeContainer>
+      <Box sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1000 }}>
+        <ThemeModeToggle />
+      </Box>
+      {children}
+    </ChromeContainer>
+  );
 };
 
 export default BaseLayout;
